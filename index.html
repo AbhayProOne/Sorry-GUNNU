@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,9 +21,1894 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap"
       rel="stylesheet"
     />
+    <style>
+      :root {
+        --bg-canvas: #fdf8f5;
+        --bg-alt: #fbf4f0;
+        --bg-surface: #f6ebe6;
+        --bg-paper: #fdf9f7;
+        --ink-primary: #2a181b;
+        --ink-body: #573a40;
+        --ink-muted: #6e4e55;
+        --ink-kicker: #8a5a64;
+        --accent: #9e2a4b;
+        --accent-hover: #82203c;
+        --border-hairline: #e8d5cf;
+        --border-subtle: #efe0db;
+        --border-control: #d9b6be;
+        --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", Times, serif;
+        --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+        line-height: 1.5;
+      }
+
+      ::selection {
+        background: rgba(184, 59, 94, 0.16);
+        color: #8e2242;
+      }
+
+      h1, h2, h3, p {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font-family: inherit;
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Animations (compositor-only transform & opacity) */
+      @keyframes petal-drift {
+        0% {
+          transform: translate3d(0, -10vh, 0) rotate(0deg);
+          opacity: 0;
+        }
+        12% {
+          opacity: 0.65;
+        }
+        85% {
+          opacity: 0.5;
+        }
+        100% {
+          transform: translate3d(var(--drift-x, 40px), 108vh, 0) rotate(var(--drift-rot, 240deg));
+          opacity: 0;
+        }
+      }
+
+      @keyframes gentle-heartbeat {
+        0%, 100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.14);
+        }
+      }
+
+      @keyframes fade-up-enter {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 14px, 0);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+      }
+
+      @keyframes modal-pop-enter {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 14px, 0) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      .animate-fade-up {
+        animation: fade-up-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      .animate-fade-up-delay {
+        animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+      }
+
+      .animate-heartbeat {
+        animation: gentle-heartbeat 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+
+      .animate-modal-pop {
+        animation: modal-pop-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .petal,
+        .animate-heartbeat,
+        .animate-fade-up,
+        .animate-fade-up-delay,
+        .animate-modal-pop {
+          animation: none !important;
+        }
+      }
+
+      /* Floating petals */
+      .petals-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .petal {
+        position: absolute;
+        top: -24px;
+        border-radius: 75% 18% 75% 18%;
+        background: linear-gradient(135deg, rgba(233, 166, 180, 0.45), rgba(199, 91, 122, 0.25));
+        animation: petal-drift var(--drift-duration, 16s) linear var(--drift-delay, 0s) infinite;
+        will-change: transform, opacity;
+      }
+
+      /* Layout utilities */
+      .container {
+        width: 100%;
+        max-width: 72rem;
+        margin: 0 auto;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+
+      .container-narrow {
+        width: 100%;
+        max-width: 48rem;
+        margin: 0 auto;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+
+      .kicker {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-kicker);
+      }
+
+      .middot {
+        margin: 0 0.5rem;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        border: none;
+        border-radius: 9999px;
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 0.65rem 1.35rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-primary:active {
+        transform: scale(0.98);
+      }
+
+      .btn-hero {
+        padding: 0.9rem 1.75rem;
+        box-shadow: 0 2px 10px rgba(158, 42, 75, 0.16);
+      }
+
+      .btn-hero:hover {
+        transform: scale(1.02);
+      }
+
+      .btn-finale {
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        box-shadow: 0 6px 18px rgba(158, 42, 75, 0.22);
+      }
+
+      .btn-finale:hover {
+        transform: scale(1.02);
+      }
+
+      .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid var(--border-control);
+        border-radius: 9999px;
+        background-color: var(--bg-canvas);
+        color: var(--ink-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 0.55rem 1rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease;
+      }
+
+      .btn-outline:hover {
+        border-color: var(--accent);
+        color: var(--ink-primary);
+      }
+
+      .btn-sm {
+        font-size: 0.75rem;
+        padding: 0.55rem 1.05rem;
+      }
+
+      /* Header (strict 3-zone top bar) */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        border-bottom: 1px solid var(--border-hairline);
+        background-color: rgba(253, 248, 245, 0.92);
+        backdrop-filter: blur(12px);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+      }
+
+      .brand-wordmark {
+        font-family: var(--font-serif);
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--ink-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .nav-links {
+        display: none;
+        align-items: center;
+        gap: 1.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+
+      .nav-links a {
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 0.2s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink-primary);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      @media (min-width: 768px) {
+        .nav-links {
+          display: flex;
+        }
+      }
+
+      /* Hero section */
+      .hero-section {
+        position: relative;
+        z-index: 20;
+        padding-top: 3rem;
+        padding-bottom: 4rem;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .hero-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .hero-title {
+        margin-top: 1rem;
+        max-width: 36rem;
+        font-family: var(--font-serif);
+        font-size: 2.25rem;
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+        color: var(--ink-primary);
+      }
+
+      .hero-lead {
+        margin-top: 1.5rem;
+        max-width: 32rem;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--ink-body);
+      }
+
+      .hero-actions {
+        margin-top: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .hero-secondary-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.625rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--ink-muted);
+        text-decoration: underline;
+        text-decoration-color: var(--border-control);
+        text-underline-offset: 4px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 0.2s ease, text-decoration-color 0.2s ease;
+      }
+
+      .hero-secondary-link:hover {
+        color: var(--ink-primary);
+        text-decoration-color: var(--accent);
+      }
+
+      .hero-meta {
+        margin-top: 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-hairline);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0.75rem;
+        row-gap: 0.375rem;
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .hug-badge-inline {
+        font-weight: 500;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .photo-frame {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-surface);
+        padding: 0.75rem;
+      }
+
+      .photo-box {
+        position: relative;
+        height: 18rem;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 0.75rem;
+      }
+
+      .photo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .photo-fallback {
+        display: flex;
+        height: 100%;
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f7e5e8, #f3dcd8 55%, #ebd0ca);
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .photo-fallback p {
+        margin-top: 0.75rem;
+        font-family: var(--font-serif);
+        font-size: 1.5rem;
+        font-style: italic;
+        color: var(--ink-primary);
+      }
+
+      .figure-caption {
+        margin-top: 0.75rem;
+        font-family: var(--font-serif);
+        font-size: 0.875rem;
+        font-style: italic;
+        color: var(--ink-muted);
+      }
+
+      .figure-caption-right {
+        text-align: right;
+      }
+
+      @media (min-width: 640px) {
+        .hero-title {
+          font-size: 3rem;
+        }
+        .hero-lead {
+          font-size: 1.125rem;
+        }
+        .photo-box {
+          height: 24rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .hero-section {
+          padding-top: 4rem;
+          padding-bottom: 6rem;
+        }
+        .hero-grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+          align-items: stretch;
+          gap: 3rem;
+        }
+        .hero-content {
+          grid-column: span 6 / span 6;
+        }
+        .hero-media {
+          grid-column: span 6 / span 6;
+          display: flex;
+          flex-direction: column;
+        }
+        .hero-title {
+          font-size: 3.5rem;
+        }
+        .hero-media .photo-box {
+          height: 100%;
+          min-height: 430px;
+        }
+      }
+
+      /* Section shells */
+      .section-alt {
+        position: relative;
+        z-index: 20;
+        border-top: 1px solid var(--border-hairline);
+        background-color: var(--bg-alt);
+        padding-top: 5rem;
+        padding-bottom: 5rem;
+      }
+
+      .section-plain {
+        position: relative;
+        z-index: 20;
+        border-top: 1px solid var(--border-hairline);
+        padding-top: 5rem;
+        padding-bottom: 5rem;
+      }
+
+      @media (min-width: 1024px) {
+        .section-alt,
+        .section-plain {
+          padding-top: 6rem;
+          padding-bottom: 6rem;
+        }
+      }
+
+      .section-heading {
+        margin-top: 0.75rem;
+        font-family: var(--font-serif);
+        font-size: 1.875rem;
+        font-weight: 600;
+        line-height: 1.18;
+        text-wrap: balance;
+        color: var(--ink-primary);
+      }
+
+      @media (min-width: 640px) {
+        .section-heading {
+          font-size: 2.25rem;
+        }
+      }
+
+      /* Letter section */
+      .text-center {
+        text-align: center;
+      }
+
+      .letter-card {
+        margin-top: 3rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-paper);
+        padding: 2rem;
+      }
+
+      @media (min-width: 640px) {
+        .letter-card {
+          padding: 3rem;
+        }
+      }
+
+      .letter-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-subtle);
+        padding-bottom: 1.25rem;
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .letter-salutation {
+        font-family: var(--font-serif);
+        font-size: 1.125rem;
+        font-style: italic;
+        color: var(--ink-primary);
+      }
+
+      .letter-prose {
+        margin-top: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        font-family: var(--font-serif);
+        font-size: 1.125rem;
+        line-height: 1.85;
+        color: #352024;
+      }
+
+      @media (min-width: 640px) {
+        .letter-prose {
+          font-size: 1.2rem;
+        }
+      }
+
+      .drop-cap::first-letter {
+        float: left;
+        margin-right: 0.75rem;
+        margin-top: 0.25rem;
+        font-family: var(--font-serif);
+        font-size: 3rem;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--accent);
+      }
+
+      .letter-footer {
+        margin-top: 2.5rem;
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 1.75rem;
+      }
+
+      .letter-sign-row {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .letter-sign-row {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .letter-sign {
+        font-family: var(--font-serif);
+        font-size: 1.25rem;
+        font-style: italic;
+        color: var(--ink-primary);
+      }
+
+      .letter-sign-sub {
+        margin-top: 0.15rem;
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .letter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .postscript-box {
+        margin-top: 1.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-surface);
+        padding: 1.25rem;
+      }
+
+      .postscript-quote {
+        margin-top: 0.5rem;
+        font-family: var(--font-serif);
+        font-size: 1rem;
+        font-style: italic;
+        line-height: 1.65;
+        color: var(--ink-primary);
+      }
+
+      /* Promises section */
+      .promises-grid {
+        margin-top: 3rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .promises-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .promise-card {
+        display: flex;
+        flex-direction: column;
+        border-radius: 1rem;
+        border: 1px solid var(--border-hairline);
+        background-color: rgba(246, 235, 230, 0.7);
+        padding: 1.75rem;
+        transition: border-color 0.2s ease;
+      }
+
+      .promise-card:hover {
+        border-color: #d9a79c;
+      }
+
+      .promise-num {
+        font-family: var(--font-serif);
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .promise-title {
+        margin-top: 1rem;
+        font-family: var(--font-serif);
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .promise-body {
+        margin-top: 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.65;
+        color: var(--ink-body);
+      }
+
+      .twilight-banner {
+        margin-top: 4rem;
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid var(--border-hairline);
+        background-color: var(--ink-primary);
+      }
+
+      .twilight-frame {
+        position: relative;
+        height: 18rem;
+        width: 100%;
+      }
+
+      @media (min-width: 640px) {
+        .twilight-frame {
+          height: 24rem;
+        }
+      }
+
+      .twilight-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .twilight-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(29, 15, 18, 0.9), rgba(29, 15, 18, 0.45), transparent);
+      }
+
+      .twilight-overlay {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 1.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .twilight-overlay {
+          padding: 2.5rem;
+        }
+      }
+
+      .twilight-quote {
+        max-width: 42rem;
+        font-family: var(--font-serif);
+        font-size: 1.5rem;
+        font-style: italic;
+        line-height: 1.32;
+        color: #fdf8f5;
+      }
+
+      @media (min-width: 640px) {
+        .twilight-quote {
+          font-size: 1.875rem;
+        }
+      }
+
+      .twilight-sub {
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        color: #ebd6dc;
+      }
+
+      /* Peace Offerings section */
+      .offerings-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .offerings-media {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .offerings-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .offerings-lead {
+        margin-top: 0.75rem;
+        max-width: 36rem;
+        font-size: 0.95rem;
+        line-height: 1.65;
+        color: var(--ink-body);
+      }
+
+      .offering-cards {
+        margin-top: 1.75rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.875rem;
+      }
+
+      @media (min-width: 640px) {
+        .offering-cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .offerings-grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+          align-items: stretch;
+          gap: 3rem;
+        }
+        .offerings-media {
+          grid-column: span 5 / span 5;
+        }
+        .offerings-content {
+          grid-column: span 7 / span 7;
+        }
+        .offerings-media .photo-box {
+          height: 100%;
+          min-height: 380px;
+        }
+      }
+
+      .offering-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border-hairline);
+        background-color: rgba(253, 249, 247, 0.85);
+        padding: 1.25rem;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .offering-card:hover {
+        border-color: #c78f9c;
+      }
+
+      .offering-card.is-selected {
+        border-color: var(--accent);
+        background-color: var(--bg-paper);
+        box-shadow: 0 2px 8px rgba(158, 42, 75, 0.08);
+      }
+
+      .offering-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .offering-timing {
+        font-size: 0.75rem;
+        color: var(--ink-kicker);
+      }
+
+      .offering-check {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+        border-radius: 9999px;
+        border: 1px solid var(--border-control);
+        color: transparent;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      }
+
+      .offering-card.is-selected .offering-check {
+        border-color: var(--accent);
+        background-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .offering-title {
+        margin-top: 0.5rem;
+        font-family: var(--font-serif);
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .offering-desc {
+        margin-top: 0.375rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: var(--ink-body);
+      }
+
+      .offerings-footer {
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .offerings-footer {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .offering-summary {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--ink-body);
+      }
+
+      /* Finale section */
+      .finale-title {
+        margin-top: 0.75rem;
+        font-family: var(--font-serif);
+        font-size: 2rem;
+        font-weight: 600;
+        line-height: 1.12;
+        text-wrap: balance;
+        color: var(--ink-primary);
+      }
+
+      @media (min-width: 640px) {
+        .finale-title {
+          font-size: 3rem;
+        }
+      }
+
+      .finale-lead {
+        margin: 1.25rem auto 0;
+        max-width: 36rem;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--ink-body);
+      }
+
+      .finale-cta-wrap {
+        margin-top: 2.25rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .finale-status {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      /* Footer */
+      .site-footer {
+        position: relative;
+        z-index: 20;
+        border-top: 1px solid var(--border-hairline);
+        background-color: var(--bg-alt);
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      @media (min-width: 640px) {
+        .footer-inner {
+          flex-direction: row;
+        }
+      }
+
+      .footer-lead {
+        font-family: var(--font-serif);
+        font-size: 0.9rem;
+        font-style: italic;
+        color: var(--ink-primary);
+      }
+
+      /* Heartfelt pop-up modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(35, 16, 20, 0.55);
+        backdrop-filter: blur(4px);
+        padding: 1rem;
+      }
+
+      .modal-backdrop[hidden] {
+        display: none;
+      }
+
+      .modal-dialog {
+        position: relative;
+        width: 100%;
+        max-width: 32rem;
+        overflow: hidden;
+        border-radius: 1.5rem;
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-canvas);
+        padding: 1.75rem;
+        box-shadow: 0 25px 50px -12px rgba(42, 24, 27, 0.28);
+        text-align: center;
+      }
+
+      @media (min-width: 640px) {
+        .modal-dialog {
+          padding: 2.25rem;
+        }
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 1.25rem;
+        right: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 9999px;
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-surface);
+        color: var(--ink-body);
+        cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease;
+      }
+
+      .modal-close:hover {
+        border-color: var(--accent);
+        color: var(--ink-primary);
+      }
+
+      .modal-icon-circle {
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 9999px;
+        background-color: #f6e0e5;
+        color: var(--accent);
+      }
+
+      .modal-title {
+        margin-top: 0.5rem;
+        font-family: var(--font-serif);
+        font-size: 1.875rem;
+        font-weight: 600;
+        line-height: 1.15;
+        text-wrap: balance;
+        color: var(--ink-primary);
+      }
+
+      .modal-body {
+        margin-top: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        font-size: 0.9375rem;
+        line-height: 1.65;
+        color: #4a2e34;
+      }
+
+      .modal-quote {
+        font-family: var(--font-serif);
+        font-size: 1.125rem;
+        font-style: italic;
+        color: var(--ink-primary);
+      }
+
+      .modal-hug-box {
+        margin-top: 1.25rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border-hairline);
+        background-color: rgba(246, 235, 230, 0.8);
+        padding: 0.875rem 1rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: var(--ink-body);
+      }
+
+      .modal-treats-line {
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border-hairline);
+        font-weight: 500;
+        color: var(--accent);
+      }
+
+      .modal-actions {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .modal-actions {
+          flex-direction: row;
+          justify-content: center;
+        }
+      }
+
+      .modal-actions .btn-primary,
+      .modal-actions .btn-outline {
+        padding: 0.75rem 1.4rem;
+        font-size: 0.875rem;
+      }
+
+      .modal-actions .btn-outline {
+        background-color: #ffffff;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
   </head>
-  <body class="bg-[#FDF8F5] text-[#2A181B] antialiased selection:bg-[#B83B5E]/15 selection:text-[#8E2242]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <!-- Ambient floating blush petals -->
+    <div class="petals-layer" aria-hidden="true">
+      <span class="petal" style="left:6%; width:12px; height:16px; --drift-duration:18s; --drift-delay:-2s; --drift-x:36px; --drift-rot:210deg;"></span>
+      <span class="petal" style="left:16%; width:9px; height:12px; --drift-duration:21s; --drift-delay:-9s; --drift-x:-28px; --drift-rot:-180deg;"></span>
+      <span class="petal" style="left:28%; width:13px; height:17px; --drift-duration:16s; --drift-delay:-5s; --drift-x:44px; --drift-rot:260deg;"></span>
+      <span class="petal" style="left:42%; width:10px; height:13px; --drift-duration:22s; --drift-delay:-14s; --drift-x:-34px; --drift-rot:-220deg;"></span>
+      <span class="petal" style="left:57%; width:11px; height:14px; --drift-duration:19s; --drift-delay:-7s; --drift-x:30px; --drift-rot:190deg;"></span>
+      <span class="petal" style="left:71%; width:13px; height:17px; --drift-duration:17s; --drift-delay:-11s; --drift-x:-42px; --drift-rot:-250deg;"></span>
+      <span class="petal" style="left:84%; width:10px; height:13px; --drift-duration:20s; --drift-delay:-4s; --drift-x:28px; --drift-rot:220deg;"></span>
+      <span class="petal" style="left:93%; width:12px; height:16px; --drift-duration:23s; --drift-delay:-15s; --drift-x:-30px; --drift-rot:-190deg;"></span>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-wordmark">Sirf Tumhare Liye</a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#letter">Mera Sorry</a>
+          <a href="#promises">Mere Vaade</a>
+          <a href="#offerings">Treats</a>
+          <a href="#regret">Dil Ki Baat</a>
+        </nav>
+
+        <div>
+          <button type="button" id="header-cta-btn" class="btn-primary">
+            Dil Ki Baat
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Section -->
+      <section id="top" class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-content animate-fade-up">
+            <p class="kicker">
+              Dil se likha hai<span class="middot" aria-hidden="true">·</span>Sirf tumhare liye
+            </p>
+
+            <h1 class="hero-title">
+              I'm really sorry yaar, woh mazaak bilkul galat tha.
+            </h1>
+
+            <p class="hero-lead">
+              Main bas tease kar raha tha aur galti se tumhe lesbian bol diya. Mujhe
+              sach mein bahut bura lag raha hai ki meri silly baat se tum hurt aur
+              gussa ho gayi.
+            </p>
+
+            <div class="hero-actions">
+              <button type="button" id="hero-regret-btn" class="btn-primary btn-hero">
+                <svg class="animate-heartbeat" width="16" height="16" viewBox="0 0 24 24" fill="#FFD5DF" aria-hidden="true">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span id="hero-regret-label">Bahut Regret Hai — Tap Karo</span>
+              </button>
+
+              <a href="#letter" class="hero-secondary-link">Poora note padho</a>
+            </div>
+
+            <div class="hero-meta">
+              <span>No excuses, sirf sach</span>
+              <span aria-hidden="true">·</span>
+              <span>Tumhari feelings sabse pehle</span>
+              <span id="hero-hug-sep" aria-hidden="true" hidden>·</span>
+              <span id="hero-hug-count" class="hug-badge-inline" hidden></span>
+            </div>
+          </div>
+
+          <div class="hero-media animate-fade-up-delay">
+            <div class="photo-frame">
+              <div class="photo-box">
+                <img
+                  src="/src/assets/images/hero_roses_letter_1796066395299.jpg"
+                  alt="Blush pink garden roses beside a wax-sealed handmade cotton envelope on warm linen"
+                  referrerpolicy="no-referrer"
+                  data-fallback="hero-fallback"
+                />
+                <div id="hero-fallback" class="photo-fallback" hidden>
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9E2A4B" stroke-width="1.8" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                  <p>Sirf meri jaan ke liye</p>
+                </div>
+              </div>
+            </div>
+            <p class="figure-caption figure-caption-right">
+              Fig. 1 — Tumhari smile se badhkar koi joke nahi.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Apology Letter Section -->
+      <section id="letter" class="section-alt">
+        <div class="container-narrow">
+          <div class="text-center">
+            <p class="kicker">
+              01<span class="middot" aria-hidden="true">·</span>Dil Se Sorry
+            </p>
+            <h2 class="section-heading">
+              Meri galti thi, aur main dil se maafi maangta hoon.
+            </h2>
+          </div>
+
+          <article class="letter-card">
+            <div class="letter-header">
+              <span class="letter-salutation">Meri Pyaari Jaan,</span>
+              <span>Aaram se padhna</span>
+            </div>
+
+            <div class="letter-prose">
+              <p class="drop-cap">
+                Jab se tum gussa hui ho, mujhe sach mein bahut bura lag raha hai.
+                Maine teasing mein tumhe lesbian bol diya, par ab mujhe samajh aaya
+                ki koi bhi joke tab tak hi funny hota hai jab tak saamne wale ko
+                hurt na kare.
+              </p>
+
+              <p>
+                Tumhara gussa hona bilkul jayaz hai. Tum mere liye bahut special ho
+                jaan—I love you so much aur main kabhi nahi chahta ki meri kisi bhi
+                baat se tumhara mood kharab ho. Sorry yaar, maaf kar do please.
+              </p>
+            </div>
+
+            <div class="letter-footer">
+              <div class="letter-sign-row">
+                <div>
+                  <p class="letter-sign">Sirf tumhara,</p>
+                  <p class="letter-sign-sub">
+                    Tumhara thoda sa bewakoof boyfriend jo tumhari smile miss kar raha hai
+                  </p>
+                </div>
+
+                <div class="letter-buttons">
+                  <button
+                    type="button"
+                    id="postscript-toggle-btn"
+                    aria-expanded="false"
+                    class="btn-outline"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9E2A4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/>
+                      <path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>
+                    </svg>
+                    <span id="postscript-btn-label">Secret P.S. Kholo</span>
+                  </button>
+
+                  <button type="button" id="letter-regret-btn" class="btn-primary btn-sm">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span>Dekho Tum Mere Liye Kya Ho</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="secret-postscript" class="postscript-box animate-fade-up" hidden>
+                <p class="kicker">P.S. · Sirf hamare beech</p>
+                <p class="postscript-quote">
+                  “Sach bataun, meri fav awaaz tumhari hasi hai. Jab bhi ready ho, bas
+                  ek pyaari si smile de dena—main open arms ke saath wait kar raha hoon.”
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Promises Section -->
+      <section id="promises" class="section-plain">
+        <div class="container">
+          <div style="max-width: 42rem;">
+            <p class="kicker">
+              02<span class="middot" aria-hidden="true">·</span>Mere Vaade
+            </p>
+            <h2 class="section-heading">
+              Teen chhote vaade jo main hamesha nibhaunga.
+            </h2>
+          </div>
+
+          <div class="promises-grid">
+            <div class="promise-card">
+              <span class="promise-num">01.</span>
+              <h3 class="promise-title">Soch Samajh Ke Tease Karunga</h3>
+              <p class="promise-body">
+                Mazaak sirf tumhe hasane ke liye hoga, kabhi hurt ya uncomfortable karne
+                ke liye nahi.
+              </p>
+            </div>
+
+            <div class="promise-card">
+              <span class="promise-num">02.</span>
+              <h3 class="promise-title">Tumhari Feelings Sabse Pehle</h3>
+              <p class="promise-body">
+                Kabhi “bas joke tha” bolke baat nahi taalunga. Jo tumhe bura lage, woh
+                mere liye serious hai.
+              </p>
+            </div>
+
+            <div class="promise-card">
+              <span class="promise-num">03.</span>
+              <h3 class="promise-title">Hamesha Pyaar Se Rakhunga</h3>
+              <p class="promise-body">
+                Har din tumhe yaad dilaunga ki tum meri zindagi mein kitni khaas ho.
+              </p>
+            </div>
+          </div>
+
+          <div class="twilight-banner">
+            <div class="twilight-frame">
+              <img
+                src="/src/assets/images/evening_lanterns_walk_1796066396247.jpg"
+                alt="Romantic garden terrace lit by warm amber string lights and flower petals at twilight"
+                referrerpolicy="no-referrer"
+                data-fallback="twilight-fallback"
+              />
+              <div
+                id="twilight-fallback"
+                style="height:100%; width:100%; background:linear-gradient(90deg, #3D1E26, #592836, #2A181B);"
+                hidden
+              ></div>
+              <div class="twilight-scrim" aria-hidden="true"></div>
+              <div class="twilight-overlay">
+                <p class="twilight-quote">
+                  “Kabhi kabhi main stupid baat bol deta hoon, par mera dil hamesha
+                  sirf tumhara hi rehta hai.”
+                </p>
+                <p class="twilight-sub">Hamesha tumhara · Aaj aur roz</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Peace Offerings Section -->
+      <section id="offerings" class="section-alt">
+        <div class="container offerings-grid">
+          <div class="offerings-media">
+            <div class="photo-frame">
+              <div class="photo-box">
+                <img
+                  src="/src/assets/images/peace_offering_coffee_1796066395425.jpg"
+                  alt="Two ceramic cups of heart-art latte beside blush peonies and a blank stationery card"
+                  referrerpolicy="no-referrer"
+                  data-fallback="coffee-fallback"
+                />
+                <div id="coffee-fallback" class="photo-fallback" hidden>
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9E2A4B" stroke-width="1.8" aria-hidden="true">
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                    <line x1="6" x2="6" y1="2" y2="4"/>
+                    <line x1="10" x2="10" y1="2" y2="4"/>
+                    <line x1="14" x2="14" y1="2" y2="4"/>
+                  </svg>
+                  <p>Coffee aur flowers ready hain</p>
+                </div>
+              </div>
+            </div>
+            <p class="figure-caption">Fig. 2 — Apne fav treats pe tap karo.</p>
+          </div>
+
+          <div class="offerings-content">
+            <p class="kicker">
+              03<span class="middot" aria-hidden="true">·</span>Pyaare Treats
+            </p>
+            <h2 class="section-heading">
+              Chalo ab gussa chhodo, treats choose karo.
+            </h2>
+            <p class="offerings-lead">
+              Sirf sorry bolna kaafi nahi—jo chahiye woh select karo (chaaro bhi
+              chalenge!).
+            </p>
+
+            <div class="offering-cards">
+              <button
+                type="button"
+                class="offering-card"
+                data-offering-id="coffee-date"
+                data-offering-title="Coffee &amp; Dessert Date"
+                aria-pressed="false"
+              >
+                <div>
+                  <div class="offering-top">
+                    <span class="offering-timing">Jab tum bolo</span>
+                    <span class="offering-check" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <h3 class="offering-title">Coffee &amp; Dessert Date</h3>
+                  <p class="offering-desc">
+                    Tumhari fav coffee aur dessert meri taraf se—no phone, sirf tum aur
+                    main.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                class="offering-card"
+                data-offering-id="long-hug"
+                data-offering-title="Ek Tight Jadoo Ki Jhappi"
+                aria-pressed="false"
+              >
+                <div>
+                  <div class="offering-top">
+                    <span class="offering-timing">Milte hi</span>
+                    <span class="offering-check" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <h3 class="offering-title">Ek Tight Jadoo Ki Jhappi</h3>
+                  <p class="offering-desc">
+                    Koi bahana nahi, bas ek pyaari si hug jab tak tumhara gussa pighal na
+                    jaaye.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                class="offering-card"
+                data-offering-id="movie-night"
+                data-offering-title="Cozy Movie Night"
+                aria-pressed="false"
+              >
+                <div>
+                  <div class="offering-top">
+                    <span class="offering-timing">Is weekend</span>
+                    <span class="offering-check" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <h3 class="offering-title">Cozy Movie Night</h3>
+                  <p class="offering-desc">
+                    Movie aur snacks tumhare choice ke, main bas tumhare saath baithunga.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                class="offering-card"
+                data-offering-id="roses-note"
+                data-offering-title="Fresh Roses &amp; Cute Note"
+                aria-pressed="false"
+              >
+                <div>
+                  <div class="offering-top">
+                    <span class="offering-timing">Jaldi hi</span>
+                    <span class="offering-check" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <h3 class="offering-title">Fresh Roses &amp; Cute Note</h3>
+                  <p class="offering-desc">
+                    Sirf screen pe sorry kaafi nahi—tumhe real flowers aur pyaar bhi
+                    chahiye.
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            <div class="offerings-footer">
+              <p id="offering-summary" class="offering-summary">
+                Jo pasand ho choose karo—chaaro select karogi toh aur accha lagega.
+              </p>
+
+              <button type="button" id="offerings-regret-btn" class="btn-primary btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span>Dil Ki Baat Dekho</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Finale Regret CTA Section -->
+      <section id="regret" class="section-plain">
+        <div class="container-narrow text-center">
+          <p class="kicker">
+            Dil Ki Baat<span class="middot" aria-hidden="true">·</span>Ek Aakhri Tap
+          </p>
+
+          <h2 id="finale-heading" class="finale-title">
+            Jab bhi mann kare, yeh cute button dabao.
+          </h2>
+
+          <p id="finale-lead" class="finale-lead">
+            Ek chhota sa reminder dekhne ke liye ki main kitna sorry hoon aur tum mere
+            liye kitni khaas ho.
+          </p>
+
+          <div class="finale-cta-wrap">
+            <button type="button" id="finale-regret-btn" class="btn-primary btn-finale">
+              <svg id="finale-btn-icon" class="animate-heartbeat" width="20" height="20" viewBox="0 0 24 24" fill="#FFD5DF" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <span id="finale-btn-label">Tap Karo Aur Dekho Kitna Pyaar Hai</span>
+            </button>
+
+            <p id="finale-status" class="finale-status">
+              Status: Tumhari smile ka wait hai
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-lead">
+          Dil se sorry, dher saara pyaar aur sirf tumhare liye.
+        </p>
+        <p>Always on your side · No silly teasing again</p>
+      </div>
+    </footer>
+
+    <!-- Heartfelt Pop-Up Modal -->
+    <div id="heartfelt-modal-backdrop" class="modal-backdrop" hidden>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="heartfelt-modal-title"
+        id="heartfelt-modal-dialog"
+        class="modal-dialog animate-modal-pop"
+      >
+        <button
+          type="button"
+          id="modal-close-btn"
+          class="modal-close"
+          aria-label="Close heartfelt message"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <div class="modal-icon-circle" id="modal-icon-circle">
+          <svg id="modal-heart-icon" class="animate-heartbeat" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <svg id="modal-sparkle-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+          </svg>
+        </div>
+
+        <p id="modal-kicker" class="kicker" style="margin-top: 1rem;">
+          Dil ki gehrai se
+        </p>
+
+        <h2 id="heartfelt-modal-title" class="modal-title">
+          Tum mere liye poori duniya ho.
+        </h2>
+
+        <div id="modal-body-unforgiven" class="modal-body">
+          <p>
+            Mujhe sach mein bahut regret hai ki maine tease karke tumhe hurt kiya.
+            Tumhari khushi mere liye sab kuch hai—mera fav moment wahi hota hai jab
+            tum khush hoti ho aur mere saath hasti ho.
+          </p>
+          <p class="modal-quote">
+            Tum meri safe place ho, meri fav person ho, aur main tumse words se bhi
+            zyada pyaar karta hoon.
+          </p>
+        </div>
+
+        <div id="modal-body-forgiven" class="modal-body" hidden>
+          <p>
+            Thank you is silly ladke ko ek aur chance dene ke liye. Promise, ab
+            hamesha tumhara aur tumhare mood ka poora dhyaan rakhunga!
+          </p>
+        </div>
+
+        <div class="modal-hug-box">
+          <p id="modal-hug-message">
+            Apna time lo jaan. Main bas yahin hoon, dil se sorry aur tumhari smile ka
+            wait kar raha hoon.
+          </p>
+          <p id="modal-treats-line" class="modal-treats-line" hidden></p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="modal-forgive-btn" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span>Okay, Maaf Kiya</span>
+          </button>
+
+          <button type="button" id="modal-hug-btn" class="btn-outline">
+            Thoda Gussa · Hug Bhejo (0)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var state = {
+          isModalOpen: false,
+          hugCount: 0,
+          forgiven: false,
+          selectedOfferings: [],
+          postscriptRevealed: false
+        };
+
+        var offeringCards = Array.prototype.slice.call(
+          document.querySelectorAll('.offering-card')
+        );
+
+        var modalBackdrop = document.getElementById('heartfelt-modal-backdrop');
+        var modalDialog = document.getElementById('heartfelt-modal-dialog');
+        var modalCloseBtn = document.getElementById('modal-close-btn');
+        var modalForgiveBtn = document.getElementById('modal-forgive-btn');
+        var modalHugBtn = document.getElementById('modal-hug-btn');
+        var modalKicker = document.getElementById('modal-kicker');
+        var modalTitle = document.getElementById('heartfelt-modal-title');
+        var modalBodyUnforgiven = document.getElementById('modal-body-unforgiven');
+        var modalBodyForgiven = document.getElementById('modal-body-forgiven');
+        var modalHugMessage = document.getElementById('modal-hug-message');
+        var modalTreatsLine = document.getElementById('modal-treats-line');
+        var modalHeartIcon = document.getElementById('modal-heart-icon');
+        var modalSparkleIcon = document.getElementById('modal-sparkle-icon');
+
+        var headerCtaBtn = document.getElementById('header-cta-btn');
+        var heroRegretLabel = document.getElementById('hero-regret-label');
+        var heroHugSep = document.getElementById('hero-hug-sep');
+        var heroHugCount = document.getElementById('hero-hug-count');
+        var offeringSummary = document.getElementById('offering-summary');
+        var postscriptBtn = document.getElementById('postscript-toggle-btn');
+        var postscriptBtnLabel = document.getElementById('postscript-btn-label');
+        var secretPostscript = document.getElementById('secret-postscript');
+        var finaleHeading = document.getElementById('finale-heading');
+        var finaleLead = document.getElementById('finale-lead');
+        var finaleBtnLabel = document.getElementById('finale-btn-label');
+        var finaleStatus = document.getElementById('finale-status');
+
+        function getHugMessage(count) {
+          if (count <= 0) {
+            return 'Apna time lo jaan. Main bas yahin hoon, dil se sorry aur tumhari smile ka wait kar raha hoon.';
+          }
+          if (count === 1) {
+            return 'Ek pyaari si sorry hug bhej di! Promise, ab kabhi aisa bekaar mazaak nahi karunga.';
+          }
+          if (count === 2) {
+            return 'Do tight hugs aur ek forehead kiss. Tum mere liye sab kuch ho yaar.';
+          }
+          return count + ' big sorry hugs bhej chuka hoon—jab tak tum smile nahi karti, rukunga nahi!';
+        }
+
+        function getSelectedTitles() {
+          return offeringCards
+            .filter(function (card) {
+              return state.selectedOfferings.indexOf(card.dataset.offeringId) !== -1;
+            })
+            .map(function (card) {
+              return card.dataset.offeringTitle || '';
+            });
+        }
+
+        function render() {
+          // Header & Hero labels
+          headerCtaBtn.textContent = state.forgiven ? 'Phir Se Padho' : 'Dil Ki Baat';
+          heroRegretLabel.textContent = state.forgiven
+            ? 'Thank You Smile Karne Ke Liye'
+            : 'Bahut Regret Hai — Tap Karo';
+
+          if (state.hugCount > 0) {
+            heroHugSep.hidden = false;
+            heroHugCount.hidden = false;
+            heroHugCount.textContent =
+              state.hugCount + (state.hugCount === 1 ? ' hug bheje' : ' hugs bheje');
+          } else {
+            heroHugSep.hidden = true;
+            heroHugCount.hidden = true;
+          }
+
+          // Secret P.S.
+          postscriptBtn.setAttribute('aria-expanded', state.postscriptRevealed ? 'true' : 'false');
+          postscriptBtnLabel.textContent = state.postscriptRevealed
+            ? 'Secret P.S. Chhupao'
+            : 'Secret P.S. Kholo';
+          secretPostscript.hidden = !state.postscriptRevealed;
+
+          // Offerings
+          var titles = getSelectedTitles();
+          offeringCards.forEach(function (card) {
+            var active = state.selectedOfferings.indexOf(card.dataset.offeringId) !== -1;
+            card.setAttribute('aria-pressed', active ? 'true' : 'false');
+            card.classList.toggle('is-selected', active);
+          });
+
+          if (titles.length === 0) {
+            offeringSummary.textContent =
+              'Jo pasand ho choose karo—chaaro select karogi toh aur accha lagega.';
+          } else if (titles.length === offeringCards.length) {
+            offeringSummary.textContent =
+              'Chaaro treats pakke! Sab kuch tumhare liye ready hai.';
+          } else {
+            offeringSummary.textContent = titles.length + ' selected: ' + titles.join(', ') + '.';
+          }
+
+          // Finale section
+          finaleHeading.textContent = state.forgiven
+            ? 'Thank you mujhe phir se pyaar karne ke liye.'
+            : 'Jab bhi mann kare, yeh cute button dabao.';
+          finaleLead.textContent = state.forgiven
+            ? 'Tumhe thoda sa bhi smile karte dekh kar dil khush ho gaya. Jaldi milke real hug dunga!'
+            : 'Ek chhota sa reminder dekhne ke liye ki main kitna sorry hoon aur tum mere liye kitni khaas ho.';
+          finaleBtnLabel.textContent = state.forgiven
+            ? 'Keepsake Note Phir Se Kholo'
+            : 'Tap Karo Aur Dekho Kitna Pyaar Hai';
+          finaleStatus.textContent =
+            (state.forgiven
+              ? 'Status: Pyaar se maaf kar diya'
+              : 'Status: Tumhari smile ka wait hai') +
+            (state.hugCount > 0
+              ? ' · ' + state.hugCount + (state.hugCount === 1 ? ' hug' : ' hugs') + ' bheje'
+              : '');
+
+          // Modal
+          modalBackdrop.hidden = !state.isModalOpen;
+          modalKicker.textContent = state.forgiven ? 'Thank you meri jaan' : 'Dil ki gehrai se';
+          modalTitle.textContent = state.forgiven
+            ? 'Tumhari ek smile ne mera din bana diya!'
+            : 'Tum mere liye poori duniya ho.';
+          modalBodyUnforgiven.hidden = state.forgiven;
+          modalBodyForgiven.hidden = !state.forgiven;
+          modalHeartIcon.hidden = state.forgiven;
+          modalSparkleIcon.hidden = !state.forgiven;
+          modalHugMessage.textContent = getHugMessage(state.hugCount);
+
+          if (titles.length > 0) {
+            modalTreatsLine.hidden = false;
+            modalTreatsLine.textContent = 'Treats ready: ' + titles.join(' · ');
+          } else {
+            modalTreatsLine.hidden = true;
+          }
+
+          modalForgiveBtn.hidden = state.forgiven;
+          if (state.forgiven) {
+            modalHugBtn.className = 'btn-primary';
+            modalHugBtn.textContent = 'Ek Aur Hug Bhejo (' + state.hugCount + ')';
+          } else {
+            modalHugBtn.className = 'btn-outline';
+            modalHugBtn.textContent = 'Thoda Gussa · Hug Bhejo (' + state.hugCount + ')';
+          }
+        }
+
+        function openModal() {
+          state.isModalOpen = true;
+          render();
+          modalCloseBtn.focus();
+        }
+
+        function closeModal() {
+          state.isModalOpen = false;
+          render();
+        }
+
+        // Trigger buttons for heartfelt pop-up
+        ['header-cta-btn', 'hero-regret-btn', 'letter-regret-btn', 'offerings-regret-btn', 'finale-regret-btn'].forEach(
+          function (id) {
+            var el = document.getElementById(id);
+            if (el) {
+              el.addEventListener('click', openModal);
+            }
+          }
+        );
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        modalBackdrop.addEventListener('click', closeModal);
+        modalDialog.addEventListener('click', function (e) {
+          e.stopPropagation();
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && state.isModalOpen) {
+            closeModal();
+          }
+        });
+
+        modalForgiveBtn.addEventListener('click', function () {
+          state.forgiven = true;
+          state.hugCount = Math.max(1, state.hugCount);
+          render();
+        });
+
+        modalHugBtn.addEventListener('click', function () {
+          state.hugCount += 1;
+          state.forgiven = false;
+          render();
+        });
+
+        postscriptBtn.addEventListener('click', function () {
+          state.postscriptRevealed = !state.postscriptRevealed;
+          render();
+        });
+
+        offeringCards.forEach(function (card) {
+          card.addEventListener('click', function () {
+            var id = card.dataset.offeringId;
+            var idx = state.selectedOfferings.indexOf(id);
+            if (idx === -1) {
+              state.selectedOfferings.push(id);
+            } else {
+              state.selectedOfferings.splice(idx, 1);
+            }
+            render();
+          });
+        });
+
+        // Image fallback handler
+        Array.prototype.slice.call(document.querySelectorAll('img[data-fallback]')).forEach(function (img) {
+          img.addEventListener('error', function () {
+            var fallback = document.getElementById(img.dataset.fallback);
+            img.hidden = true;
+            if (fallback) {
+              fallback.hidden = false;
+            }
+          });
+        });
+
+        render();
+      })();
+    </script>
   </body>
 </html>
