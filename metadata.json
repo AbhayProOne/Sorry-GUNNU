@@ -1,0 +1,6 @@
+{
+  "name": "A Letter For You",
+  "description": "A warm, romantic apology website with gentle animations, a heartfelt letter, and an interactive keepsake pop-up.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
